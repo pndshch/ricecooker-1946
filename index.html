@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>電気釜1946 — Rice Cooker 1946 · ソニー誕生の失敗作</title>
+<meta name="description" content="1946年5月7日、ソニー（東京通信工業）が産声を上げた日。最初の製品は『米が炊けない電気釜』だった。失敗の中にひらめきを見つける、3分間のピボット体験ゲーム。">
+<meta name="theme-color" content="#e8d9b8">
+<meta property="og:title" content="電気釜1946 — Rice Cooker 1946">
+<meta property="og:description" content="ソニー創業日(1946.5.7)に生まれた失敗作の電気釜。失敗を繰り返した先にある『ピボット』の瞬間を体験する。">
+<meta property="og:url" content="https://pndshch.github.io/ricecooker-1946/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body {
+  min-height: 100%;
+  background: #efe2c4;
+  color: #2b1d0e;
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 12px 24px;
+  background:
+    radial-gradient(ellipse at 50% -10%, #f5e8c8 0%, #efe2c4 40%, #d8c599 100%),
+    repeating-linear-gradient(45deg, transparent 0 20px, rgba(120,90,40,0.02) 20px 21px);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Lang toggle */
+.lang-bar {
+  position: fixed;
+  top: 8px; right: 8px;
+  display: flex;
+  background: rgba(255,255,255,0.65);
+  border: 1px solid #b89968;
+  border-radius: 6px;
+  z-index: 100;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 2px;
+}
+.lang-bar button {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  color: #6b5230;
+  cursor: pointer;
+  border-radius: 4px;
+  font: inherit;
+}
+.lang-bar button.active { background: #6b3d1a; color: #fff; }
+
+/* Container */
+.app {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Header */
+.head {
+  text-align: center;
+  padding: 6px 0 2px;
+}
+.head .stamp {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: #8a6634;
+  border: 1.5px solid #8a6634;
+  padding: 3px 8px;
+  border-radius: 2px;
+  margin-bottom: 8px;
+  transform: rotate(-2deg);
+  background: rgba(255,255,255,0.4);
+}
+.head h1 {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #3a230a;
+  line-height: 1;
+  margin-bottom: 4px;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+}
+.head .sub {
+  font-size: 11px;
+  color: #6b4a22;
+  letter-spacing: 1px;
+}
+
+/* Stats bar */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  font-size: 11px;
+  color: #4a3416;
+}
+.stat {
+  background: #fff5dd;
+  border: 1px solid #c9a96b;
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.stat b {
+  display: block;
+  font-size: 18px;
+  color: #3a230a;
+  margin-top: 2px;
+  font-weight: 900;
+}
+
+/* Stage canvas area */
+.stage-wrap {
+  position: relative;
+  background: linear-gradient(180deg, #2c1a08 0%, #1a0f04 100%);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #6b3d1a;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+}
+canvas#stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
+}
+
+/* Story line over stage */
+.story {
+  position: absolute;
+  left: 0; right: 0; top: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: #f4e0b4;
+  letter-spacing: 1px;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  padding: 0 12px;
+  line-height: 1.4;
+}
+
+/* Rice batch info */
+.batch {
+  background: #fff5dd;
+  border: 1px solid #c9a96b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #3a230a;
+  text-align: center;
+  line-height: 1.45;
+}
+.batch .label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #8a6634;
+  margin-bottom: 4px;
+}
+.batch b {
+  font-weight: 700;
+  color: #3a230a;
+}
+.batch .hint {
+  font-size: 11px;
+  color: #6b4a22;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Controls */
+.controls {
+  background: #fff5dd;
+  border: 1px solid #c9a96b;
+  border-radius: 10px;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dial {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dial-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #4a3416;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.dial-name { width: 64px; }
+.dial-val {
+  margin-left: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #6b3d1a;
+  background: #f4e0b4;
+  border-radius: 3px;
+  padding: 1px 5px;
+  min-width: 38px;
+  text-align: center;
+}
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 28px;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 8px;
+  background: linear-gradient(90deg, #6b3d1a, #c9a96b);
+  border-radius: 4px;
+  border: 1px solid #6b3d1a;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle at 30% 30%, #f4d088, #8a5a22);
+  border: 2px solid #3a230a;
+  border-radius: 50%;
+  margin-top: -8px;
+  cursor: pointer;
+}
+input[type=range]::-moz-range-track {
+  height: 8px;
+  background: linear-gradient(90deg, #6b3d1a, #c9a96b);
+  border-radius: 4px;
+  border: 1px solid #6b3d1a;
+}
+input[type=range]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle at 30% 30%, #f4d088, #8a5a22);
+  border: 2px solid #3a230a;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Button */
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  flex: 1;
+  padding: 14px 12px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  border: 2px solid #3a230a;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.08s, background 0.15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: linear-gradient(180deg, #c9412a 0%, #8a2410 100%);
+  color: #fff5dd;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+  box-shadow: 0 2px 0 #3a230a, inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-primary:disabled {
+  background: #aaa;
+  color: #ddd;
+  cursor: not-allowed;
+}
+.btn-pivot {
+  background: linear-gradient(180deg, #f4d088 0%, #c9a96b 100%);
+  color: #3a230a;
+  position: relative;
+}
+.btn-pivot::after {
+  content: '✨';
+  position: absolute;
+  top: -6px; right: -6px;
+  font-size: 16px;
+  animation: sparkle 1.6s infinite;
+}
+@keyframes sparkle {
+  0%,100% { transform: scale(1) rotate(0); opacity: 0.8; }
+  50% { transform: scale(1.3) rotate(15deg); opacity: 1; }
+}
+.btn-pivot:disabled {
+  display: none;
+}
+
+/* Log area */
+.log {
+  background: #fff5dd;
+  border: 1px solid #c9a96b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #4a3416;
+  max-height: 84px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+.log .label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #8a6634;
+  margin-bottom: 4px;
+}
+.log p {
+  margin: 0;
+  padding: 1px 0;
+  border-bottom: 1px dashed rgba(120,90,40,0.2);
+}
+.log p:last-child { border-bottom: none; }
+.log .ok { color: #2a6b1a; font-weight: 700; }
+.log .fail { color: #8a2410; }
+
+/* Modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,12,4,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  background: #fff5dd;
+  border: 3px solid #6b3d1a;
+  border-radius: 16px;
+  padding: 22px 20px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  text-align: center;
+  color: #2b1d0e;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+.modal h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+  color: #3a230a;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  letter-spacing: 1px;
+}
+.modal .sub {
+  font-size: 11px;
+  color: #8a6634;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+.modal p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.modal .quote {
+  background: #f4e0b4;
+  border-left: 3px solid #6b3d1a;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 12px;
+  font-style: italic;
+  text-align: left;
+  border-radius: 4px;
+  line-height: 1.6;
+}
+.modal .timeline {
+  margin: 14px 0;
+  padding: 10px 12px;
+  background: #f4e0b4;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: left;
+  line-height: 1.8;
+}
+.modal .timeline .y {
+  display: inline-block;
+  width: 56px;
+  font-weight: 900;
+  color: #6b3d1a;
+  font-family: 'Courier New', monospace;
+}
+.modal .timeline .now {
+  background: #6b3d1a;
+  color: #fff5dd;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 900;
+}
+.modal .closing {
+  font-size: 16px;
+  font-weight: 900;
+  color: #6b3d1a;
+  margin-top: 16px;
+  letter-spacing: 1px;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  text-align: center;
+  line-height: 1.5;
+}
+.modal-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.modal-buttons .btn { font-size: 13px; padding: 10px; letter-spacing: 1px; }
+
+/* Result flash */
+.flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  font-size: 32px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 20px rgba(0,0,0,0.8);
+  letter-spacing: 4px;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  white-space: nowrap;
+}
+.flash.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.flash.fail { color: #ff8866; }
+.flash.ok { color: #aaff66; }
+
+/* Title overlay */
+.title-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, #1a0f04 0%, #2c1a08 50%, #3a230a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 24px;
+  text-align: center;
+  color: #f4e0b4;
+}
+.title-overlay h1 {
+  font-size: 44px;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  letter-spacing: 4px;
+  margin-bottom: 6px;
+  color: #f4e0b4;
+  text-shadow: 0 0 30px rgba(244,224,180,0.3);
+}
+.title-overlay .en {
+  font-size: 14px;
+  letter-spacing: 6px;
+  color: #c9a96b;
+  margin-bottom: 36px;
+  font-weight: 300;
+}
+.title-overlay .date {
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: #8a6634;
+  margin-bottom: 24px;
+  border-top: 1px solid #6b4a22;
+  border-bottom: 1px solid #6b4a22;
+  padding: 8px 16px;
+}
+.title-overlay .lede {
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: 360px;
+  color: #d4b884;
+  margin-bottom: 36px;
+}
+.title-overlay .start-btn {
+  background: transparent;
+  color: #f4e0b4;
+  border: 2px solid #c9a96b;
+  padding: 14px 36px;
+  font-size: 14px;
+  letter-spacing: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: 4px;
+  transition: background 0.2s, color 0.2s;
+}
+.title-overlay .start-btn:hover, .title-overlay .start-btn:active {
+  background: #c9a96b;
+  color: #1a0f04;
+}
+.title-overlay .anniv {
+  margin-top: 28px;
+  font-size: 10px;
+  color: #6b4a22;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+.title-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+/* Footer */
+.footer {
+  font-size: 10px;
+  color: #6b4a22;
+  text-align: center;
+  margin-top: 6px;
+  letter-spacing: 1px;
+  line-height: 1.5;
+}
+.footer a { color: #6b3d1a; text-decoration: underline; }
+
+/* Tablet+ */
+@media (min-width: 540px) {
+  .head h1 { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+
+<div class="lang-bar">
+  <button id="lang-ja" class="active">JA</button>
+  <button id="lang-en">EN</button>
+</div>
+
+<!-- Title overlay -->
+<div class="title-overlay" id="title-overlay">
+  <div class="date" data-i18n="date">1946 ・ 5 ・ 7 ・ 東京</div>
+  <h1 data-i18n="title">電気釜1946</h1>
+  <div class="en">RICE COOKER 1946</div>
+  <div class="lede" data-i18n="lede">
+    終戦から9ヶ月。<br>
+    日本橋・白木屋デパートの焼け残った3階。<br>
+    井深大と盛田昭夫が、20人の社員と<br>
+    まだ名のない会社を始めた日。<br><br>
+    最初の製品は、米が炊けない電気釜だった。
+  </div>
+  <button class="start-btn" id="start-btn" data-i18n="startBtn">START ▶</button>
+  <div class="anniv" data-i18n="anniv">
+    今日は2026年5月7日。<br>
+    その会社は、80歳になった。
+  </div>
+</div>
+
+<div class="app">
+  <div class="head">
+    <span class="stamp" data-i18n="stamp">東京通信工業株式会社・試作</span>
+    <h1 data-i18n="appTitle">電気釜1946</h1>
+    <div class="sub" data-i18n="appSub">井深式・電極釜の調整</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span data-i18n="statTries">試作</span>
+      <b id="tries">0</b>
+    </div>
+    <div class="stat">
+      <span data-i18n="statFails">失敗</span>
+      <b id="fails">0</b>
+    </div>
+    <div class="stat">
+      <span data-i18n="statData">データ</span>
+      <b id="data">0</b>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="story" id="story" data-i18n="storyStart">電源を入れ、米と水を仕込め。釜が応えるはずだ。</div>
+    <canvas id="stage" width="440" height="260"></canvas>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <div class="batch">
+    <div class="label" data-i18n="batchLabel">本日の入荷米</div>
+    <div id="batch-name"><b>—</b></div>
+    <div class="hint" id="batch-hint">—</div>
+  </div>
+
+  <div class="controls">
+    <div class="dial">
+      <div class="dial-row">
+        <span class="dial-name" data-i18n="dialWater">水量</span>
+        <span class="dial-val" id="val-water">50%</span>
+      </div>
+      <input type="range" id="water" min="0" max="100" value="50">
+    </div>
+    <div class="dial">
+      <div class="dial-row">
+        <span class="dial-name" data-i18n="dialRice">米量</span>
+        <span class="dial-val" id="val-rice">50%</span>
+      </div>
+      <input type="range" id="rice" min="0" max="100" value="50">
+    </div>
+    <div class="dial">
+      <div class="dial-row">
+        <span class="dial-name" data-i18n="dialVolt">電圧</span>
+        <span class="dial-val" id="val-volt">50V</span>
+      </div>
+      <input type="range" id="volt" min="0" max="100" value="50">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="cook-btn" data-i18n="cookBtn">炊く！</button>
+      <button class="btn btn-pivot" id="pivot-btn" disabled data-i18n="pivotBtn">ひらめく</button>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="label" data-i18n="logLabel">試作ノート</div>
+    <div id="log"><p data-i18n="logInit">— まだ何も炊いていない —</p></div>
+  </div>
+
+  <div class="footer" data-i18n="footer">
+    1946.5.7 東京通信工業 創業 / Pinda Lab
+  </div>
+</div>
+
+<script>
+// ---- i18n ----
+const I18N = {
+  ja: {
+    date: '1946 ・ 5 ・ 7 ・ 東京',
+    title: '電気釜1946',
+    lede: '終戦から9ヶ月。<br>日本橋・白木屋デパートの焼け残った3階。<br>井深大と盛田昭夫が、20人の社員と<br>まだ名のない会社を始めた日。<br><br>最初の製品は、米が炊けない電気釜だった。',
+    startBtn: 'START ▶',
+    anniv: '今日は2026年5月7日。<br>その会社は、80歳になった。',
+    stamp: '東京通信工業株式会社・試作',
+    appTitle: '電気釜1946',
+    appSub: '井深式・電極釜の調整',
+    statTries: '試作',
+    statFails: '失敗',
+    statData: 'データ',
+    storyStart: '電源を入れ、米と水を仕込め。釜が応えるはずだ。',
+    storyTrying: '釜が温まる。電極から泡が立つ。米はまだ硬い。',
+    storyAfter5: '5回試した。井深はノートに何かを書きつけている。',
+    storyAfter8: '8回。盛田が「これは、米炊きの問題ではないかもしれない」と呟く。',
+    storyAfter12: '12回。電極の振動が、なにか別のものに見えてきた。',
+    storyPivot: '——ひらめいた。これは、振動を電気に変える装置じゃないか。',
+    batchLabel: '本日の入荷米',
+    dialWater: '水量',
+    dialRice: '米量',
+    dialVolt: '電圧',
+    cookBtn: '炊く！',
+    pivotBtn: 'ひらめく',
+    logLabel: '試作ノート',
+    logInit: '— まだ何も炊いていない —',
+    footer: '1946.5.7 東京通信工業 創業 / Pinda Lab',
+    riceTypes: [
+      { name: '進駐軍配給・長粒米', hint: '硬くて細長い。アメリカ産。' },
+      { name: '日本米（古米・配給）', hint: '配給の古米。水を吸いにくい。' },
+      { name: '満州からの輸入米', hint: '粒は大きいが乾燥している。' },
+      { name: '麦混じり米', hint: '麦が3割。火が通りにくい。' },
+      { name: 'タイ米（戦後輸入）', hint: '細く長く、ぱさつく。' },
+      { name: 'ヤミ市の銘柄不明米', hint: '出所不明。粒が揃わない。' },
+      { name: '農家直送・新米', hint: '今期の新米。柔らかい。' },
+      { name: '配給米・砕け米混じり', hint: '砕けて粉になっている。' },
+      { name: '統制外の白米', hint: '粒は綺麗だが量が少ない。' },
+      { name: '麦と豆の混合米', hint: '豆が入っている。固さがバラバラ。' }
+    ],
+    failures: [
+      { msg: '焦げた', emoji: '🔥', detail: '電圧が高すぎたか、水が少なすぎた' },
+      { msg: '生煮え', emoji: '💧', detail: '芯が残っている。電極が弱い' },
+      { msg: '吹きこぼれ', emoji: '💦', detail: '水が多すぎた。蓋が外れた' },
+      { msg: 'ベチャ飯', emoji: '🍚', detail: '水分過多。粥に近い' },
+      { msg: 'カチカチ', emoji: '🪨', detail: '水が足りず、米が石のよう' },
+      { msg: '電極故障', emoji: '⚡', detail: 'アルミ電極が腐食。電気が通らない' },
+      { msg: 'ムラ炊き', emoji: '🌗', detail: '上は生、下は焦げ。電極の位置が悪い' },
+      { msg: '酸っぱい', emoji: '🍋', detail: '時間がかかりすぎて発酵した' }
+    ],
+    okMsg: '奇跡的に食える',
+    okDetail: 'たまたま条件が合った。再現性はない。',
+    pivotTitle: 'ひらめいた。',
+    pivotSub: 'KIZUKI · INSIGHT',
+    pivotIntro: '釜は鳴っていた。<br>電極から立ち上る泡の振動が、<br>電気の流れを微妙に揺らしていた。<br><br>井深は気づいた。これは、<b>米を炊く装置</b>ではなく、<br><b>振動を電気に変える装置</b>かもしれない、と。',
+    pivotQuote: '「失敗の山が、僕らに教えてくれた。<br>米のことを、僕らは何ひとつ知らない。<br>でも、電気と振動のことなら、<br>もう少し分かるかもしれない。」<br><br>—— 井深大（脚色）',
+    timelineTitle: 'その後の80年',
+    timeline: [
+      ['1946', '東京通信工業 創業（電気釜・失敗）'],
+      ['1950', '日本初の磁気テープレコーダー Type-G'],
+      ['1955', 'トランジスタラジオ TR-55'],
+      ['1958', '社名を「ソニー」に変更'],
+      ['1979', 'ウォークマン TPS-L2'],
+      ['1994', 'プレイステーション'],
+      ['NOW', '創業から80年・2026年5月7日']
+    ],
+    closing: 'ピボットとは、<br>「諦めること」ではなく、<br>「失敗の山を別の角度から見ること」だ。',
+    again: 'もう一度炊く',
+    share: 'シェア'
+  },
+  en: {
+    date: '7 ・ MAY ・ 1946 ・ TOKYO',
+    title: 'Rice Cooker 1946',
+    lede: 'Nine months after the war.<br>The bombed-out third floor of<br>Shirokiya department store, Nihonbashi.<br>Masaru Ibuka, Akio Morita, and 20 staff<br>started a company that had no name yet.<br><br>Their first product: a rice cooker that didn\'t cook rice.',
+    startBtn: 'START ▶',
+    anniv: 'Today is May 7, 2026.<br>That company turned 80.',
+    stamp: 'Tokyo Tsushin Kogyo · Prototype',
+    appTitle: 'Rice Cooker 1946',
+    appSub: 'Ibuka\'s electrode tub · calibration',
+    statTries: 'Tries',
+    statFails: 'Fails',
+    statData: 'Data',
+    storyStart: 'Switch on. Load rice and water. The pot should respond.',
+    storyTrying: 'The tub warms. Bubbles rise from the electrodes. Rice still hard.',
+    storyAfter5: 'Five tries. Ibuka is jotting something into his notebook.',
+    storyAfter8: 'Eight. Morita mutters: "Maybe this isn\'t a rice problem."',
+    storyAfter12: 'Twelve. The vibration of the electrodes starts to look like something else.',
+    storyPivot: '— Eureka. This is not a rice cooker. It\'s a vibration-to-electricity device.',
+    batchLabel: 'Today\'s rice batch',
+    dialWater: 'Water',
+    dialRice: 'Rice',
+    dialVolt: 'Voltage',
+    cookBtn: 'COOK!',
+    pivotBtn: 'PIVOT ✨',
+    logLabel: 'Lab notebook',
+    logInit: '— nothing cooked yet —',
+    footer: '1946.5.7 Tokyo Tsushin Kogyo founded / Pinda Lab',
+    riceTypes: [
+      { name: 'GHQ Long-grain Ration', hint: 'Hard, slim, American.' },
+      { name: 'Old Japanese Ration Rice', hint: 'Old stock. Absorbs poorly.' },
+      { name: 'Manchurian Imported Rice', hint: 'Big grains, very dry.' },
+      { name: 'Barley-Mixed Rice', hint: '30% barley. Slow to cook.' },
+      { name: 'Thai Rice (Postwar import)', hint: 'Long and dry.' },
+      { name: 'Black Market Unknown', hint: 'Mixed grain sizes. Origin unknown.' },
+      { name: 'Farmer Direct New Crop', hint: 'This season\'s. Soft.' },
+      { name: 'Broken-Grain Ration', hint: 'Cracked into powder.' },
+      { name: 'Off-Grid White Rice', hint: 'Clean grain but tiny amount.' },
+      { name: 'Barley-Bean Mix', hint: 'Beans included. Uneven hardness.' }
+    ],
+    failures: [
+      { msg: 'BURNT', emoji: '🔥', detail: 'Voltage too high or water too low' },
+      { msg: 'UNDERCOOKED', emoji: '💧', detail: 'Hard core. Electrode too weak' },
+      { msg: 'BOIL-OVER', emoji: '💦', detail: 'Too much water. Lid blew off' },
+      { msg: 'PORRIDGE', emoji: '🍚', detail: 'Watery. Closer to gruel' },
+      { msg: 'ROCK-HARD', emoji: '🪨', detail: 'Not enough water. Like stones' },
+      { msg: 'ELECTRODE FAIL', emoji: '⚡', detail: 'Aluminum corroded. No current' },
+      { msg: 'UNEVEN', emoji: '🌗', detail: 'Top raw, bottom burnt' },
+      { msg: 'SOUR', emoji: '🍋', detail: 'Took so long it fermented' }
+    ],
+    okMsg: 'BARELY EDIBLE',
+    okDetail: 'Conditions happened to align. Not reproducible.',
+    pivotTitle: 'EUREKA.',
+    pivotSub: 'KIZUKI · INSIGHT',
+    pivotIntro: 'The pot was singing.<br>The vibration of bubbles from the electrodes<br>was subtly modulating the current.<br><br>Ibuka noticed: this isn\'t<br>a <b>device that cooks rice</b>.<br>It\'s a <b>device that turns vibration into electricity</b>.',
+    pivotQuote: '"The pile of failures taught us something.<br>We know nothing about rice.<br>But about electricity and vibration —<br>perhaps a little."<br><br>— Masaru Ibuka (dramatized)',
+    timelineTitle: 'The next 80 years',
+    timeline: [
+      ['1946', 'Tokyo Tsushin Kogyo founded (rice cooker — failed)'],
+      ['1950', 'Japan\'s first magnetic tape recorder, Type-G'],
+      ['1955', 'Transistor radio TR-55'],
+      ['1958', 'Renamed "Sony"'],
+      ['1979', 'Walkman TPS-L2'],
+      ['1994', 'PlayStation'],
+      ['NOW', '80 years on · May 7, 2026']
+    ],
+    closing: 'A pivot is not "giving up".<br>It is "looking at the pile of failures<br>from a different angle".',
+    again: 'Cook Again',
+    share: 'Share'
+  }
+};
+let lang = (navigator.language && navigator.language.startsWith('en')) ? 'en' : 'ja';
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (I18N[lang][k]) el.innerHTML = I18N[lang][k];
+  });
+  document.getElementById('lang-ja').classList.toggle('active', lang === 'ja');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  if (state.batch) renderBatch();
+  if (state.tries === 0) updateLog(true);
+  updateStory();
+}
+document.getElementById('lang-ja').onclick = () => { lang = 'ja'; applyLang(); };
+document.getElementById('lang-en').onclick = () => { lang = 'en'; applyLang(); };
+
+// ---- State ----
+const state = {
+  tries: 0,
+  fails: 0,
+  data: 0,
+  batch: null,
+  history: [],
+  pivoted: false
+};
+
+// ---- DOM ----
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const ctx = stage.getContext('2d');
+const flash = $('flash');
+
+function resizeCanvas() {
+  const w = stage.parentElement.clientWidth;
+  const ratio = 260/440;
+  stage.width = Math.round(w * 2);
+  stage.height = Math.round(w * ratio * 2);
+  stage.style.height = (w * ratio) + 'px';
+}
+window.addEventListener('resize', () => { resizeCanvas(); drawScene(); });
+
+// ---- Rice batch ----
+function pickBatch() {
+  const arr = I18N[lang].riceTypes;
+  state.batch = arr[Math.floor(Math.random()*arr.length)];
+  state.batchIdx = arr.indexOf(state.batch);
+  renderBatch();
+}
+function renderBatch() {
+  const arr = I18N[lang].riceTypes;
+  const b = arr[state.batchIdx ?? 0];
+  $('batch-name').innerHTML = '<b>' + b.name + '</b>';
+  $('batch-hint').textContent = b.hint;
+}
+
+// ---- Sliders ----
+['water','rice','volt'].forEach(id => {
+  const el = $(id);
+  el.addEventListener('input', () => {
+    const unit = id === 'volt' ? 'V' : '%';
+    $('val-' + (id === 'volt' ? 'volt' : id === 'water' ? 'water' : 'rice')).textContent = el.value + unit;
+    drawScene();
+  });
+});
+
+// ---- Story ----
+function updateStory() {
+  const t = I18N[lang];
+  let s = t.storyStart;
+  if (state.pivoted) s = t.storyPivot;
+  else if (state.tries >= 12) s = t.storyAfter12;
+  else if (state.tries >= 8) s = t.storyAfter8;
+  else if (state.tries >= 5) s = t.storyAfter5;
+  else if (state.tries >= 1) s = t.storyTrying;
+  $('story').innerHTML = s;
+}
+
+// ---- Drawing ----
+function drawScene(cooking = false, t = 0) {
+  const w = stage.width, h = stage.height;
+  ctx.clearRect(0,0,w,h);
+  // Floor (concrete)
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0, '#1a0f04');
+  grad.addColorStop(1, '#0a0603');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,w,h);
+  // Bombed-out window light
+  ctx.fillStyle = 'rgba(244,224,180,0.06)';
+  ctx.fillRect(w*0.55, 0, w*0.4, h*0.45);
+  ctx.fillStyle = 'rgba(244,224,180,0.04)';
+  for (let i=0;i<6;i++) ctx.fillRect(w*0.55 + i*(w*0.4/6), 0, 1, h*0.45);
+  // Rubble silhouette
+  ctx.fillStyle = '#0a0603';
+  ctx.beginPath();
+  ctx.moveTo(0, h*0.7);
+  ctx.lineTo(w*0.1, h*0.6);
+  ctx.lineTo(w*0.18, h*0.65);
+  ctx.lineTo(w*0.25, h*0.55);
+  ctx.lineTo(w*0.35, h*0.62);
+  ctx.lineTo(w*0.45, h*0.5);
+  ctx.lineTo(w*0.55, h*0.58);
+  ctx.lineTo(w*0.65, h*0.5);
+  ctx.lineTo(w*0.78, h*0.6);
+  ctx.lineTo(w*0.9, h*0.55);
+  ctx.lineTo(w, h*0.62);
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Rice cooker tub (centered)
+  const cx = w*0.5, cy = h*0.7, tubW = w*0.34, tubH = h*0.3;
+  // Wooden tub base
+  ctx.save();
+  ctx.translate(cx, cy);
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.beginPath();
+  ctx.ellipse(0, tubH*0.55, tubW*0.55, tubH*0.12, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Tub body (wooden barrel)
+  const tubGrad = ctx.createLinearGradient(0,-tubH*0.5,0,tubH*0.5);
+  tubGrad.addColorStop(0, '#7a5028');
+  tubGrad.addColorStop(0.5, '#5a3818');
+  tubGrad.addColorStop(1, '#3a230a');
+  ctx.fillStyle = tubGrad;
+  ctx.beginPath();
+  ctx.moveTo(-tubW*0.45, -tubH*0.5);
+  ctx.lineTo(tubW*0.45, -tubH*0.5);
+  ctx.lineTo(tubW*0.5, tubH*0.45);
+  ctx.lineTo(-tubW*0.5, tubH*0.45);
+  ctx.closePath();
+  ctx.fill();
+
+  // Wood grain
+  ctx.strokeStyle = 'rgba(255,220,180,0.08)';
+  ctx.lineWidth = 1;
+  for (let i=-3;i<=3;i++) {
+    ctx.beginPath();
+    ctx.moveTo(-tubW*0.45 + i*8, -tubH*0.5);
+    ctx.lineTo(-tubW*0.5 + i*8, tubH*0.45);
+    ctx.stroke();
+  }
+
+  // Iron bands
+  ctx.strokeStyle = '#1a0f04';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-tubW*0.46, -tubH*0.3);
+  ctx.lineTo(tubW*0.46, -tubH*0.3);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-tubW*0.49, tubH*0.25);
+  ctx.lineTo(tubW*0.49, tubH*0.25);
+  ctx.stroke();
+
+  // Top opening (rice + water visible)
+  ctx.fillStyle = '#1a0f04';
+  ctx.beginPath();
+  ctx.ellipse(0, -tubH*0.5, tubW*0.45, tubH*0.12, 0, 0, Math.PI*2);
+  ctx.fill();
+  // Water/rice level inside
+  const waterPct = $('water').value/100;
+  const ricePct = $('rice').value/100;
+  const fillH = tubH*0.4 * (0.3 + waterPct*0.6);
+  ctx.fillStyle = '#d4a060';
+  ctx.beginPath();
+  ctx.ellipse(0, -tubH*0.5 + fillH, tubW*0.42, tubH*0.1, 0, 0, Math.PI*2);
+  ctx.fill();
+  // Rice grains floating (more rice -> denser)
+  ctx.fillStyle = '#fff5dd';
+  const grains = Math.floor(8 + ricePct*30);
+  for (let i=0;i<grains;i++) {
+    const a = (i/grains)*Math.PI*2 + (cooking ? t*0.5 : 0);
+    const r = (i%3+1)/3 * tubW*0.38;
+    const gx = Math.cos(a)*r;
+    const gy = Math.sin(a)*tubH*0.08 + (-tubH*0.5+fillH);
+    ctx.beginPath();
+    ctx.ellipse(gx, gy, 2.5, 1.5, a, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // Steam if cooking
+  if (cooking) {
+    for (let i=0;i<5;i++) {
+      const sx = (i-2)*tubW*0.1;
+      const sy = -tubH*0.5 + Math.sin(t*0.05 + i)*8;
+      const sa = 0.3 + 0.3*Math.sin(t*0.1+i*1.3);
+      ctx.fillStyle = `rgba(244,224,180,${sa*0.5})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy - tubH*0.4 - (t%30)*1, 8 + (t%30)*0.4, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  // Aluminum electrodes (visible above water)
+  ctx.fillStyle = '#c0c0c0';
+  ctx.fillRect(-tubW*0.3, -tubH*0.65, 4, tubH*0.18);
+  ctx.fillRect(tubW*0.3-4, -tubH*0.65, 4, tubH*0.18);
+  ctx.fillStyle = '#8a8a8a';
+  ctx.fillRect(-tubW*0.3, -tubH*0.55, 4, tubH*0.05);
+  ctx.fillRect(tubW*0.3-4, -tubH*0.55, 4, tubH*0.05);
+
+  // Wires from electrodes
+  const voltPct = $('volt').value/100;
+  ctx.strokeStyle = voltPct > 0.5 ? '#ff8866' : '#888';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-tubW*0.3 + 2, -tubH*0.65);
+  ctx.bezierCurveTo(-tubW*0.5, -tubH*0.75, -tubW*0.7, -tubH*0.5, -tubW*0.7, -tubH*0.3);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(tubW*0.3 - 2, -tubH*0.65);
+  ctx.bezierCurveTo(tubW*0.5, -tubH*0.75, tubW*0.7, -tubH*0.5, tubW*0.7, -tubH*0.3);
+  ctx.stroke();
+
+  // Voltage glow
+  if (cooking && voltPct > 0.3) {
+    ctx.fillStyle = `rgba(255,180,80,${voltPct*0.3 + Math.sin(t*0.2)*0.1})`;
+    ctx.beginPath();
+    ctx.ellipse(0, -tubH*0.45, tubW*0.4, tubH*0.06, 0, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  // Data graph (bottom-left): every failure = a dot
+  if (state.history.length > 0) {
+    const gx = 12*2, gy = h - 56*2, gw = 90*2, gh = 44*2;
+    ctx.fillStyle = 'rgba(244,224,180,0.08)';
+    ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = 'rgba(244,224,180,0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(gx, gy, gw, gh);
+    ctx.fillStyle = 'rgba(244,224,180,0.6)';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('LAB DATA', gx+4, gy-3);
+    state.history.forEach(p => {
+      const dx = gx + (p.water/100)*gw;
+      const dy = gy + gh - (p.rice/100)*gh;
+      ctx.fillStyle = p.ok ? '#aaff66' : '#ff8866';
+      ctx.beginPath();
+      ctx.arc(dx, dy, 2.5, 0, Math.PI*2);
+      ctx.fill();
+    });
+    // After several failures, draw a connecting wave (the "vibration" reframing)
+    if (state.fails >= 6) {
+      ctx.strokeStyle = 'rgba(244,224,180,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      const n = state.history.length;
+      for (let i=0;i<n;i++) {
+        const dx = gx + (i/Math.max(n-1,1))*gw;
+        const dy = gy + gh*0.5 + Math.sin(state.history[i].water*0.1)*gh*0.3;
+        if (i===0) ctx.moveTo(dx,dy); else ctx.lineTo(dx,dy);
+      }
+      ctx.stroke();
+      if (state.fails >= 8) {
+        ctx.fillStyle = 'rgba(170,255,102,0.9)';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('~ vibration?', gx+4, gy+gh+12);
+      }
+    }
+  }
+}
+
+// ---- Cooking ----
+let cooking = false;
+function cook() {
+  if (cooking) return;
+  cooking = true;
+  $('cook-btn').disabled = true;
+  const cookBtn = $('cook-btn');
+  const water = +$('water').value;
+  const rice = +$('rice').value;
+  const volt = +$('volt').value;
+
+  // Animate cooking. Use setTimeout for duration (rAF can be throttled), rAF for redraws.
+  const start = performance.now();
+  const dur = 1400;
+  let frame = 0;
+  let animActive = true;
+  function tick() {
+    if (!animActive) return;
+    const t = performance.now() - start;
+    drawScene(true, t/16);
+    frame++;
+    if (animActive) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  setTimeout(() => {
+    animActive = false;
+    finishCook();
+  }, dur);
+
+  function finishCook() {
+    state.tries++;
+    state.data++;
+    // Determine outcome. ~8% success, weighted toward middle values.
+    const closeness = 1 - Math.max(
+      Math.abs(water - 60)/100,
+      Math.abs(rice - 50)/100,
+      Math.abs(volt - 70)/100
+    );
+    const lucky = Math.random() < 0.08 && closeness > 0.6;
+    let result;
+    if (lucky) {
+      result = { ok: true, msg: I18N[lang].okMsg, emoji: '✨', detail: I18N[lang].okDetail };
+    } else {
+      state.fails++;
+      const failures = I18N[lang].failures;
+      result = { ok: false, ...failures[Math.floor(Math.random()*failures.length)] };
+    }
+    state.history.push({ water, rice, volt, ok: result.ok });
+    flashResult(result);
+    addLog(result);
+    refreshStats();
+    pickBatch();
+    updateStory();
+    // Unlock pivot after 6 attempts
+    if (state.tries >= 6) {
+      $('pivot-btn').disabled = false;
+    }
+    setTimeout(() => {
+      cooking = false;
+      cookBtn.disabled = false;
+      drawScene();
+    }, 900);
+  }
+}
+
+function flashResult(r) {
+  flash.className = 'flash show ' + (r.ok ? 'ok' : 'fail');
+  flash.textContent = r.emoji + ' ' + r.msg;
+  setTimeout(() => { flash.className = 'flash'; }, 1100);
+}
+
+function addLog(r) {
+  const log = $('log');
+  if (state.tries === 1) log.innerHTML = '';
+  const p = document.createElement('p');
+  p.className = r.ok ? 'ok' : 'fail';
+  const water = state.history[state.history.length-1].water;
+  const rice = state.history[state.history.length-1].rice;
+  const volt = state.history[state.history.length-1].volt;
+  p.textContent = `#${state.tries} ${r.emoji} ${r.msg} — W${water} R${rice} V${volt} · ${r.detail}`;
+  log.insertBefore(p, log.firstChild);
+}
+
+function updateLog(forceInit) {
+  if (state.tries === 0 || forceInit) {
+    $('log').innerHTML = '<p>' + I18N[lang].logInit + '</p>';
+  }
+}
+
+function refreshStats() {
+  $('tries').textContent = state.tries;
+  $('fails').textContent = state.fails;
+  $('data').textContent = state.data;
+}
+
+// ---- Pivot modal ----
+function pivot() {
+  state.pivoted = true;
+  updateStory();
+  drawScene();
+  showPivotModal();
+}
+
+function showPivotModal() {
+  const t = I18N[lang];
+  const tl = t.timeline.map(([y, txt]) => {
+    const isNow = y === 'NOW';
+    return `<div><span class="y ${isNow?'now':''}">${y}</span> ${txt}</div>`;
+  }).join('');
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-bg';
+  wrap.innerHTML = `
+    <div class="modal">
+      <div class="sub">${t.pivotSub}</div>
+      <h2>${t.pivotTitle}</h2>
+      <p>${t.pivotIntro}</p>
+      <div class="quote">${t.pivotQuote}</div>
+      <div class="timeline">
+        <div style="font-size:10px;letter-spacing:2px;color:#8a6634;margin-bottom:6px;">${t.timelineTitle}</div>
+        ${tl}
+      </div>
+      <div class="closing">${t.closing}</div>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="modal-restart">${t.again}</button>
+        <button class="btn btn-pivot" id="modal-share">${t.share}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  $('modal-restart').onclick = () => {
+    state.tries = 0; state.fails = 0; state.data = 0;
+    state.history = []; state.pivoted = false;
+    refreshStats(); updateStory(); drawScene();
+    pickBatch(); updateLog(true);
+    $('pivot-btn').disabled = true;
+    wrap.remove();
+  };
+  $('modal-share').onclick = () => {
+    const txt = lang === 'ja'
+      ? `1946.5.7 ソニー創業日。${state.fails}回失敗してピボットしました。 #電気釜1946 https://pndshch.github.io/ricecooker-1946/`
+      : `1946.5.7 Sony's founding day. ${state.fails} failures, then I pivoted. #RiceCooker1946 https://pndshch.github.io/ricecooker-1946/`;
+    if (navigator.share) navigator.share({ text: txt }).catch(()=>{});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>alert(lang==='ja'?'コピーしました':'Copied!'));
+  };
+}
+
+// ---- Init ----
+function init() {
+  resizeCanvas();
+  pickBatch();
+  drawScene();
+  refreshStats();
+  applyLang();
+}
+$('start-btn').onclick = () => {
+  $('title-overlay').classList.add('hidden');
+  setTimeout(() => $('title-overlay').remove(), 700);
+};
+$('cook-btn').onclick = cook;
+$('pivot-btn').onclick = pivot;
+init();
+</script>
+</body>
+</html>
